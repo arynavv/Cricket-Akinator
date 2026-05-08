@@ -1,6 +1,4 @@
-import { GoogleGenAI, Type } from "@google/genai";
-
-export const ai = new GoogleGenAI({ apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY });
+import { Type } from "@google/genai";
 
 export const gameSystemInstruction = `You are the ultimate IPL Akinator AI. Your goal is to deduce the Indian Premier League (IPL) cricketer (past or present) the user is thinking of within 8 questions. 
 

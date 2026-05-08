@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { ai, gameSystemInstruction, responseSchema } from '@/lib/gemini';
 import { BrainCircuit, Trophy, AlertCircle, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -38,20 +37,20 @@ export function Game() {
     ];
 
     try {
-      const response = await ai.models.generateContent({
-        model: "gemini-3-flash-preview",
-        contents: initialHistory,
-        config: {
-          systemInstruction: gameSystemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: responseSchema,
-        }
+      const res = await fetch('/api/game', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ history: initialHistory })
       });
       
-      const responseText = response.text;
-      if (!responseText) throw new Error("No response from AI");
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Failed to fetch from AI");
+      }
       
-      const parsed = JSON.parse(responseText);
+      const data = await res.json();
+      const responseText = data.text;
+      const parsed = data.parsed;
       
       const newHistory = [...initialHistory, {
         role: "model",
@@ -101,20 +100,20 @@ export function Game() {
     ];
 
     try {
-      const response = await ai.models.generateContent({
-        model: "gemini-3-flash-preview",
-        contents: updatedHistory,
-        config: {
-          systemInstruction: gameSystemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: responseSchema,
-        }
+      const res = await fetch('/api/game', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ history: updatedHistory })
       });
-
-      const responseText = response.text;
-      if (!responseText) throw new Error("No response from AI");
-
-      const parsed = JSON.parse(responseText);
+      
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Failed to fetch from AI");
+      }
+      
+      const data = await res.json();
+      const responseText = data.text;
+      const parsed = data.parsed;
       
       setHistory([...updatedHistory, {
         role: "model",
